@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMI Calculator</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: #f4f2ec;
+    color: #2c2c2a;
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px;
+    min-height: 100vh;
+  }
+  .card {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 40px 32px;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    height: fit-content;
+  }
+  h1 { font-size: 32px; font-weight: 700; margin: 0 0 32px; text-align: center; }
+  .field { margin-bottom: 28px; }
+  .field label { display: block; font-size: 20px; font-weight: 600; margin-bottom: 10px; }
+  .height-row { display: flex; gap: 12px; }
+  input[type=number] {
+    width: 100%; font-size: 26px; padding: 16px;
+    border: 2px solid #d3d1c7; border-radius: 14px; text-align: center;
+  }
+  input[type=number]:focus { outline: none; border-color: #185fa5; }
+  .unit-label { font-size: 16px; color: #5f5e5a; text-align: center; margin-top: 6px; }
+  .result-box { background: #f1efe8; border-radius: 18px; padding: 24px; text-align: center; margin-top: 12px; }
+  .result-box .label { font-size: 18px; color: #5f5e5a; margin: 0 0 6px; }
+  .result-box .bmi-number { font-size: 56px; font-weight: 700; margin: 0; line-height: 1.1; }
+  .result-box .category { font-size: 24px; font-weight: 600; margin: 8px 0 0; }
+  .target-box { margin-top: 16px; }
+  .target-box .value { font-size: 32px; font-weight: 700; margin: 4px 0; }
+  .target-box .range { font-size: 16px; color: #5f5e5a; }
+  .under { color: #185fa5; }
+  .normal { color: #3b6d11; }
+  .over { color: #854f0b; }
+  .obese { color: #a32d2d; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>BMI Calculator</h1>
+
+  <div class="field">
+    <label for="feet">Height</label>
+    <div class="height-row">
+      <div style="flex:1;">
+        <input type="number" id="feet" value="5">
+        <div class="unit-label">feet</div>
+      </div>
+      <div style="flex:1;">
+        <input type="number" id="inches" value="9">
+        <div class="unit-label">inches</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="weight">Weight</label>
+    <input type="number" id="weight" value="165">
+    <div class="unit-label">pounds</div>
+  </div>
+
+  <div class="result-box">
+    <p class="label">Your BMI</p>
+    <p class="bmi-number" id="bmi-value">--</p>
+    <p class="category" id="bmi-category">--</p>
+  </div>
+
+  <div class="result-box target-box">
+    <p class="label" id="target-label">To reach a healthy range</p>
+    <p class="value" id="target-value">--</p>
+    <p class="range" id="target-range">Healthy range: -- to -- lb</p>
+  </div>
+</div>
+
+<script>
+function categoryFor(bmi) {
+  if (bmi < 18.5) return { text: "Underweight", cls: "under" };
+  if (bmi < 25) return { text: "Normal weight", cls: "normal" };
+  if (bmi < 30) return { text: "Overweight", cls: "over" };
+  return { text: "Obese", cls: "obese" };
+}
+
+function update() {
+  const ft = parseFloat(document.getElementById('feet').value) || 0;
+  const inch = parseFloat(document.getElementById('inches').value) || 0;
+  const w = parseFloat(document.getElementById('weight').value);
+  const totalInches = ft * 12 + inch;
+
+  const bmiValueEl = document.getElementById('bmi-value');
+  const bmiCategoryEl = document.getElementById('bmi-category');
+  const targetLabelEl = document.getElementById('target-label');
+  const targetValueEl = document.getElementById('target-value');
+  const targetRangeEl = document.getElementById('target-range');
+
+  bmiCategoryEl.className = 'category';
+  targetValueEl.className = 'value';
+
+  if (!totalInches || !w || totalInches <= 0 || w <= 0) {
+    bmiValueEl.textContent = '--';
+    bmiCategoryEl.textContent = 'Enter height and weight';
+    targetLabelEl.textContent = 'To reach a healthy range';
+    targetValueEl.textContent = '--';
+    targetRangeEl.textContent = 'Healthy range: -- to -- lb';
+    return;
+  }
+
+  const bmi = (703 * w) / (totalInches * totalInches);
+  bmiValueEl.textContent = bmi.toFixed(1);
+  const cat = categoryFor(bmi);
+  bmiCategoryEl.textContent = cat.text;
+  bmiCategoryEl.classList.add(cat.cls);
+
+  const minHealthyLb = (18.5 * totalInches * totalInches) / 703;
+  const maxHealthyLb = (24.9 * totalInches * totalInches) / 703;
+  targetRangeEl.textContent = 'Healthy range: ' + minHealthyLb.toFixed(1) + ' to ' + maxHealthyLb.toFixed(1) + ' lb';
+
+  if (bmi < 18.5) {
+    const toGain = minHealthyLb - w;
+    targetLabelEl.textContent = 'To reach a healthy range';
+    targetValueEl.textContent = 'Gain ' + toGain.toFixed(1) + ' lb';
+    targetValueEl.classList.add('under');
+  } else if (bmi > 24.9) {
+    const toLose = w - maxHealthyLb;
+    targetLabelEl.textContent = 'To reach a healthy range';
+    targetValueEl.textContent = 'Lose ' + toLose.toFixed(1) + ' lb';
+    targetValueEl.classList.add('over');
+  } else {
+    targetLabelEl.textContent = 'Already in a healthy range';
+    targetValueEl.textContent = 'No change needed';
+    targetValueEl.classList.add('normal');
+  }
+}
+
+document.getElementById('feet').addEventListener('input', update);
+document.getElementById('inches').addEventListener('input', update);
+document.getElementById('weight').addEventListener('input', update);
+update();
+</script>
+</body>
+</html>
